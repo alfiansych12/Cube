@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,25 +11,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CheckCircleOutline
 import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -39,9 +36,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.engine.CubePlaybackEngine
 import com.example.ui.MainViewModel
+import com.example.ui.components.CircularHeaderButton
 import com.example.ui.components.Rubik3DCanvas
+import com.example.ui.theme.CardCharcoal
+import com.example.ui.theme.CardCharcoalElevated
+import com.example.ui.theme.OledBlack
+import com.example.ui.theme.SerifDisplayFamily
+import com.example.ui.theme.SubtleBorder
+import com.example.ui.theme.TextPrimary
+import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.VioletContainer
+import com.example.ui.theme.VioletPrimaryLight
+import com.example.ui.theme.VioletSoftText
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RoadmapDetailScreen(
     cube: String,
@@ -50,54 +57,56 @@ fun RoadmapDetailScreen(
 ) {
     val roadmap = viewModel.roadmaps.find { it.cube.equals(cube, ignoreCase = true) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = roadmap?.name ?: "Roadmap $cube",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = { viewModel.navigateBack() }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Kembali"
-                        )
-                    }
-                }
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(OledBlack)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+    ) {
+        // Editorial Top Bar
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            CircularHeaderButton(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Kembali",
+                onClick = { viewModel.navigateBack() }
+            )
+            Text(
+                text = roadmap?.name ?: "Roadmap $cube",
+                fontFamily = SerifDisplayFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 24.sp,
+                color = TextPrimary
             )
         }
-    ) { innerPadding ->
+
         if (roadmap == null) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Roadmap untuk $cube belum tersedia")
+                Text("Roadmap untuk $cube belum tersedia", color = TextSecondary)
             }
-            return@Scaffold
+            return
         }
 
         LazyColumn(
-            modifier = modifier
+            modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Header Hero
             item {
-                Spacer(modifier = Modifier.height(4.dp))
-                Card(
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
-                    ),
+                Surface(
+                    shape = RoundedCornerShape(22.dp),
+                    color = CardCharcoal,
+                    border = BorderStroke(1.dp, SubtleBorder),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
@@ -108,28 +117,29 @@ fun RoadmapDetailScreen(
                         ) {
                             Text(
                                 text = roadmap.name,
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.Bold
+                                fontFamily = SerifDisplayFamily,
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = TextPrimary
                             )
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(MaterialTheme.colorScheme.primary)
-                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                            Surface(
+                                shape = CircleShape,
+                                color = VioletContainer
                             ) {
                                 Text(
                                     text = roadmap.difficulty,
-                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    color = VioletSoftText,
                                     fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                 )
                             }
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = roadmap.tagline,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            fontSize = 13.sp,
+                            color = TextSecondary
                         )
 
                         Spacer(modifier = Modifier.height(14.dp))
@@ -137,9 +147,10 @@ fun RoadmapDetailScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(160.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(Color(0xFF0F172A))
+                                .height(165.dp)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(Color(0xFF0A0A0D))
+                                .border(1.dp, SubtleBorder, RoundedCornerShape(18.dp))
                         ) {
                             val cubeSize = if (cube.contains("5")) 5 else 4
                             val cubies = remember(cubeSize) {
@@ -159,73 +170,77 @@ fun RoadmapDetailScreen(
             item {
                 Text(
                     text = "Metode Pembelajaran Resmi",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary
                 )
             }
 
             items(roadmap.methods) { method ->
-                Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ),
+                Surface(
+                    shape = RoundedCornerShape(22.dp),
+                    color = CardCharcoal,
+                    border = BorderStroke(1.dp, SubtleBorder),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(18.dp)) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(32.dp)
+                                    .size(34.dp)
                                     .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                                    .background(VioletContainer),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Layers,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    tint = VioletSoftText,
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
                             Text(
                                 text = method.name,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
+                                fontFamily = SerifDisplayFamily,
+                                fontSize = 19.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = TextPrimary
                             )
                         }
 
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
 
                         method.stages.forEachIndexed { idx, stage ->
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 4.dp),
+                                    .padding(vertical = 5.dp),
                                 verticalAlignment = Alignment.Top,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(22.dp)
+                                        .size(24.dp)
                                         .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                                        .background(CardCharcoalElevated)
+                                        .border(1.dp, SubtleBorder, CircleShape),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
                                         text = "${idx + 1}",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary
+                                        color = VioletPrimaryLight
                                     )
                                 }
                                 Text(
                                     text = stage,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    fontSize = 13.sp,
+                                    lineHeight = 19.sp,
+                                    color = TextPrimary
                                 )
                             }
                         }
@@ -234,7 +249,7 @@ fun RoadmapDetailScreen(
             }
 
             item {
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(28.dp))
             }
         }
     }

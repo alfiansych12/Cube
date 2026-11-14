@@ -73,9 +73,9 @@ fun CubeCardPreview(
     Box(
         modifier = modifier
             .size(86.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFF0F172A))
-            .border(1.dp, Color(0xFF334155).copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color(0xFF09090B))
+            .border(1.dp, Color(0xFF26262B), RoundedCornerShape(16.dp))
             .clickable {
                 // Tap thumbnail to toggle between 3D Isometric and Top-Down Diagram
                 mode = if (mode == PreviewMode.ISOMETRIC_3D) PreviewMode.TOP_DOWN_DIAGRAM else PreviewMode.ISOMETRIC_3D

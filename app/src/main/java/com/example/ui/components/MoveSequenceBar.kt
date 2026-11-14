@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,10 +18,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.theme.CardCharcoal
+import com.example.ui.theme.MonoNotationFamily
+import com.example.ui.theme.SubtleBorder
+import com.example.ui.theme.TextPrimary
+import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.VioletContainer
+import com.example.ui.theme.VioletPrimary
+import com.example.ui.theme.VioletPrimaryLight
+import com.example.ui.theme.VioletSoftText
 
 @Composable
 fun MoveSequenceBar(
@@ -33,7 +40,6 @@ fun MoveSequenceBar(
 ) {
     val scrollState = rememberScrollState()
 
-    // Auto scroll to current active move
     LaunchedEffect(currentStepIndex) {
         if (currentStepIndex in moves.indices) {
             scrollState.animateScrollTo(currentStepIndex * 140)
@@ -53,29 +59,25 @@ fun MoveSequenceBar(
             val isPassed = index < currentStepIndex
 
             val bgColor = when {
-                isCurrent -> MaterialTheme.colorScheme.primary
-                isPassed -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
-                else -> MaterialTheme.colorScheme.surfaceVariant
+                isCurrent -> VioletPrimary
+                isPassed -> VioletContainer
+                else -> CardCharcoal
             }
 
             val textColor = when {
-                isCurrent -> MaterialTheme.colorScheme.onPrimary
-                isPassed -> MaterialTheme.colorScheme.onPrimaryContainer
-                else -> MaterialTheme.colorScheme.onSurfaceVariant
+                isCurrent -> Color.White
+                isPassed -> VioletSoftText
+                else -> TextSecondary
             }
 
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .background(bgColor)
-                    .then(
-                        if (isCurrent) {
-                            Modifier.border(
-                                2.dp,
-                                MaterialTheme.colorScheme.primary,
-                                RoundedCornerShape(8.dp)
-                            )
-                        } else Modifier
+                    .border(
+                        width = if (isCurrent) 1.5.dp else 1.dp,
+                        color = if (isCurrent) VioletPrimaryLight else SubtleBorder,
+                        shape = RoundedCornerShape(10.dp)
                     )
                     .clickable { onMoveClick(index) }
                     .padding(horizontal = 14.dp, vertical = 8.dp),
@@ -83,10 +85,10 @@ fun MoveSequenceBar(
             ) {
                 Text(
                     text = move,
-                    color = textColor,
-                    fontSize = 17.sp,
+                    color = if (isCurrent) TextPrimary else textColor,
+                    fontSize = 16.sp,
                     fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
-                    fontFamily = FontFamily.Monospace
+                    fontFamily = MonoNotationFamily
                 )
             }
         }

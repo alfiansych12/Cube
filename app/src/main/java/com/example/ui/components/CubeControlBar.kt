@@ -1,29 +1,40 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.FastRewind
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.theme.CardActivePill
+import com.example.ui.theme.CardCharcoal
+import com.example.ui.theme.CardCharcoalElevated
+import com.example.ui.theme.SubtleBorder
+import com.example.ui.theme.TextPrimary
+import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.VioletPrimary
 
 @Composable
 fun CubeControlBar(
@@ -45,32 +56,31 @@ fun CubeControlBar(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Reset button
         IconButton(
             onClick = onResetToStart,
-            modifier = Modifier.size(44.dp)
+            modifier = Modifier.size(48.dp)
         ) {
             Icon(
                 imageVector = Icons.Default.RestartAlt,
                 contentDescription = "Reset Kasus",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = TextSecondary
             )
         }
 
-        // Stepper & Play cluster
         Row(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Previous Step
             FilledIconButton(
                 onClick = onStepBack,
                 enabled = canStepBack,
                 colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    containerColor = CardCharcoalElevated,
+                    contentColor = TextPrimary,
+                    disabledContainerColor = CardCharcoal,
+                    disabledContentColor = TextSecondary.copy(alpha = 0.4f)
                 ),
-                modifier = Modifier.size(46.dp)
+                modifier = Modifier.size(48.dp)
             ) {
                 Icon(
                     imageVector = Icons.Default.FastRewind,
@@ -78,31 +88,31 @@ fun CubeControlBar(
                 )
             }
 
-            // Play / Pause Primary Button
             FilledIconButton(
                 onClick = onTogglePlay,
                 colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
+                    containerColor = VioletPrimary,
+                    contentColor = Color.White
                 ),
                 modifier = Modifier.size(56.dp)
             ) {
                 Icon(
                     imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                     contentDescription = if (isPlaying) "Pause" else "Mainkan",
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier.size(30.dp)
                 )
             }
 
-            // Next Step
             FilledIconButton(
                 onClick = onStepForward,
                 enabled = canStepForward,
                 colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    containerColor = CardCharcoalElevated,
+                    contentColor = TextPrimary,
+                    disabledContainerColor = CardCharcoal,
+                    disabledContentColor = TextSecondary.copy(alpha = 0.4f)
                 ),
-                modifier = Modifier.size(46.dp)
+                modifier = Modifier.size(48.dp)
             ) {
                 Icon(
                     imageVector = Icons.Default.FastForward,
@@ -111,8 +121,6 @@ fun CubeControlBar(
             }
         }
 
-        // Speed Chip toggle (cycles 0.5x -> 1.0x -> 1.5x -> 2.0x)
-        val speeds = listOf(0.5f, 1.0f, 1.5f, 2.0f)
         val nextSpeed = when (speedMultiplier) {
             0.5f -> 1.0f
             1.0f -> 1.5f
@@ -120,16 +128,21 @@ fun CubeControlBar(
             else -> 0.5f
         }
 
-        FilterChip(
-            selected = speedMultiplier != 1.0f,
-            onClick = { onSpeedChange(nextSpeed) },
-            label = {
-                Text(
-                    text = "${speedMultiplier}x",
-                    fontSize = 12.sp,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
-                )
-            }
-        )
+        Surface(
+            shape = CircleShape,
+            color = if (speedMultiplier != 1.0f) CardActivePill else CardCharcoal,
+            border = BorderStroke(1.dp, SubtleBorder),
+            modifier = Modifier
+                .clip(CircleShape)
+                .clickable { onSpeedChange(nextSpeed) }
+        ) {
+            Text(
+                text = "${speedMultiplier}x",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = TextPrimary,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+            )
+        }
     }
 }

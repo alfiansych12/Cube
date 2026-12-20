@@ -1,0 +1,7 @@
+CLERK_ISSUER=https://your-instance.clerk.accounts.dev
+CLERK_JWKS_URL=https://your-instance.clerk.accounts.dev/.well-known/jwks.json
+CLERK_AUDIENCE=
+CLERK_ALLOWED_PARTIES=
+NEON_DATABASE_URL=postgresql://user:password@host/database?sslmode=require
+RESEND_API_KEY=re_replace_with_a_local_secret
+RESEND_FROM_EMAIL=ACube <noreply@example.com>
